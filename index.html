@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Апертурский словарь — тренажёр карточек (практика 8.3)</title>
+<style>
+:root {
+  --bg: #101826;
+  --panel: #182338;
+  --panel-2: #1f2d4a;
+  --text: #e8eef8;
+  --muted: #9fb2cc;
+  --blue: #6fc3ff;
+  --orange: #ff9a3c;
+  --danger: #ff6b6b;
+  --ok: #6fe3a0;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+header.app-header {
+  text-align: center;
+  padding: 28px 12px 12px;
+}
+.app-header h1 { margin: 0 0 6px; font-size: 2rem; color: var(--blue); }
+.app-header .subtitle { color: var(--muted); margin: 0; }
+.panel {
+  background: var(--panel);
+  border: 1px solid #2a3a5c;
+  border-radius: var(--radius);
+  padding: 18px;
+  margin: 18px 0;
+}
+.panel h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--orange); }
+.field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field-row input {
+  flex: 1 1 220px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #34486e;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1rem;
+}
+.field-row input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.search-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #34486e;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.search-input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), #3f8fd4);
+  color: #0b1526;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(111, 195, 255, .25); }
+.btn.orange { background: linear-gradient(135deg, var(--orange), #e07a1f); color: #241302; }
+.btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid #34486e; }
+.btn.small { padding: 8px 14px; font-size: .9rem; }
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.card-scene { perspective: 900px; }
+.flip-card {
+  position: relative;
+  height: 150px;
+  cursor: pointer;
+  transition: transform .6s;
+  transform-style: preserve-3d;
+}
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius);
+  text-align: center;
+  backface-visibility: hidden;
+  border: 1px solid #2a3a5c;
+}
+.flip-face.front { background: var(--panel-2); }
+.flip-face.front .term { font-size: 1.15rem; font-weight: 700; color: var(--blue); }
+.flip-face.front .hint { color: var(--muted); font-size: .8rem; }
+.flip-face.back {
+  background: linear-gradient(160deg, #2a3a5c, var(--panel-2));
+  transform: rotateY(180deg);
+}
+.flip-face.back .definition { font-size: 1rem; color: var(--orange); }
+.card-del {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.card-del:hover { color: var(--danger); }
+
+.card-edit {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.card-edit:hover { color: var(--blue); }
+.flip-card.editing {
+  padding: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  cursor: default;
+  transform: none;
+}
+.edit-form { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.edit-input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #34486e;
+  background: #0e1626;
+  color: var(--text);
+  font-size: .95rem;
+}
+.edit-input:focus { outline: 2px solid var(--blue); }
+.edit-note { min-height: 1.2em; color: var(--danger); font-size: .85rem; }
+.edit-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.quiz-box { display: flex; flex-direction: column; gap: 12px; }
+.quiz-word {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--blue);
+  text-align: center;
+  padding: 14px;
+  background: var(--panel-2);
+  border-radius: var(--radius);
+  border: 1px dashed var(--blue);
+}
+.quiz-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.quiz-stats { color: var(--muted); }
+.quiz-feedback { min-height: 1.4em; font-weight: 600; }
+.quiz-feedback.good { color: var(--ok); }
+.quiz-feedback.bad { color: var(--danger); }
+.empty-note { color: var(--muted); font-style: italic; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 0 30px;
+  font-size: .9rem;
+}
+@media (max-width: 640px) {
+  .app-header h1 { font-size: 1.5rem; }
+  .field-row { flex-direction: column; }
+  .field-row input, .btn { width: 100%; }
+  .cards-grid { grid-template-columns: 1fr; }
+}
+
+.storage-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.storage-list li { padding: 6px 0; border-bottom: 1px dashed #2a3a5c; }
+.storage-list li:last-child { border-bottom: none; }
+.storage-list .k { color: var(--muted); }
+.storage-list .v { color: var(--text); font-weight: 600; }
+.storage-list code { color: var(--orange); font-size: .9rem; }
+.storage-details { margin: 0 0 12px; }
+.storage-details summary { cursor: pointer; color: var(--blue); padding: 6px 0; }
+.storage-json {
+  margin: 10px 0 0; padding: 12px; max-height: 260px; overflow: auto;
+  background: #0b1220; border: 1px solid #2a3a5c; border-radius: 10px;
+  font-family: Consolas, "Courier New", monospace; font-size: .85rem;
+  color: var(--text); white-space: pre-wrap; word-break: break-word;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-header">
+    <h1>Апертурский словарь</h1>
+    <p class="subtitle">Тренажёр карточек «термин — перевод» по вселенной Portal 2</p>
+  </header>
+
+  <section class="panel" id="panel-add">
+    <h2>Новая карточка</h2>
+    <form id="add-form" class="field-row">
+      <input type="text" id="input-term" placeholder="Термин (например, Турель)" maxlength="40">
+      <input type="text" id="input-definition" placeholder="Перевод / пояснение" maxlength="120">
+      <button type="submit" class="btn orange">Добавить</button>
+    </form>
+    <p class="empty-note" id="add-note"></p>
+
+  </section>
+
+  <section class="panel" id="panel-deck">
+    <h2>Колода</h2>
+    <input type="search" id="search-input" class="search-input" placeholder="Поиск по терминам и переводам…" autocomplete="off">
+    <p class="empty-note" id="search-note"></p>
+    <div class="quiz-controls">
+      <button class="btn ghost" id="btn-shuffle">Перемешать</button>
+      <button class="btn ghost" id="btn-clear">Очистить колоду</button>
+    </div>
+    <p class="empty-note" id="deck-count"></p>
+    <div class="cards-grid" id="cards-grid"></div>
+  </section>
+
+  <section class="panel" id="panel-quiz">
+    <h2>Режим проверки</h2>
+    <div class="quiz-box">
+      <div class="quiz-word" id="quiz-word">—</div>
+      <form id="quiz-form" class="field-row">
+        <input type="text" id="quiz-input" placeholder="Ваш ответ (достаточно фрагмента определения)" autocomplete="off">
+        <button type="submit" class="btn">Проверить</button>
+      </form>
+      <p class="quiz-feedback" id="quiz-feedback"></p>
+      <div class="quiz-controls">
+        <button class="btn orange" id="btn-next">Следующее слово</button>
+        <span class="quiz-stats" id="quiz-stats">Угадано: 0 из 0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-storage">
+    <h2>Хранилище браузера</h2>
+    <p class="empty-note">Данные колоды сохраняются в localStorage вашего браузера. Можно посмотреть их прямо здесь — или в DevTools (F12): Application → Local Storage.</p>
+    <ul class="storage-list">
+      <li><span class="k">Ключ хранилища:</span> <span class="v"><code id="storage-key">—</code></span></li>
+      <li><span class="k">Состояние:</span> <span class="v" id="storage-state">—</span></li>
+      <li><span class="k">Последняя операция:</span> <span class="v" id="storage-action">—</span></li>
+      <li><span class="k">Карточек сохранено:</span> <span class="v" id="storage-count">0</span></li>
+      <li><span class="k">Объём JSON-строки:</span> <span class="v" id="storage-size">—</span></li>
+    </ul>
+    <details class="storage-details">
+      <summary>Показать сохранённый JSON</summary>
+      <pre class="storage-json" id="storage-json">—</pre>
+    </details>
+    <div class="quiz-controls">
+      <button type="button" class="btn ghost small" id="btn-reset-storage">Сбросить хранилище</button>
+    </div>
+  </section>
+
+  <footer>Проект «Апертурский словарь» — практическая работа 8.3, учебный проект по вайбкодингу, 2026 год.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STARTER_DECK = [
+    { term: "Portal", definition: "Портал — связанный выход между двумя точками" },
+    { term: "GLaDOS", definition: "Искусственный интеллект центра Aperture Science" },
+    { term: "Chell", definition: "Молчаливая испытательница, главная героиня" },
+    { term: "Wheatley", definition: "Болтливый малый корпус сердечного модуля" },
+    { term: "Turret", definition: "Сторожевая пушка, поющая в хоре" },
+    { term: "Companion Cube", definition: "Компаньон-куб — друг испытателя" },
+    { term: "Aperture Science", definition: "Исследовательский центр из игры Portal" },
+    { term: "Repulsion Gel", definition: "Отскакивающий гель — превращает пол в батут" }
+  ];
+
+  var STORAGE_KEY = "aperture_dictionary_v1";
+
+  var state = {
+    cards: [],
+    quizWord: null,
+    quizTotal: 0,
+    quizCorrect: 0
+  };
+
+  var cardsGrid = document.getElementById("cards-grid");
+  var deckCount = document.getElementById("deck-count");
+  var addForm = document.getElementById("add-form");
+  var inputTerm = document.getElementById("input-term");
+  var inputDefinition = document.getElementById("input-definition");
+  var addNote = document.getElementById("add-note");
+  var btnShuffle = document.getElementById("btn-shuffle");
+  var btnClear = document.getElementById("btn-clear");
+  var quizWord = document.getElementById("quiz-word");
+  var quizForm = document.getElementById("quiz-form");
+  var quizInput = document.getElementById("quiz-input");
+  var quizFeedback = document.getElementById("quiz-feedback");
+  var btnNext = document.getElementById("btn-next");
+  var quizStats = document.getElementById("quiz-stats");
+  var storageKeyEl = document.getElementById("storage-key");
+  var storageStateEl = document.getElementById("storage-state");
+  var storageCountEl = document.getElementById("storage-count");
+  var storageSizeEl = document.getElementById("storage-size");
+  var storageJsonEl = document.getElementById("storage-json");
+  var btnResetStorage = document.getElementById("btn-reset-storage");
+  var storageActionEl = document.getElementById("storage-action");
+  var searchInput = document.getElementById("search-input");
+  var searchNote = document.getElementById("search-note");
+
+  var storageLoadedFrom = "starter";
+  var editIndex = null;   // индекс карточки в режиме редактирования (U — Update)
+  var lastAction = "—";   // метка последней CRUD-операции для панели хранилища // "starter" | "storage" | "empty"
+
+  function loadDeck() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) {
+        // Ключ существует: даже пустой массив "[]" означает сознательно очищенную колоду
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.cards = parsed;
+          storageLoadedFrom = (parsed.length > 0) ? "storage" : "empty";
+          return;
+        }
+        storageLoadedFrom = "starter";
+      }
+    } catch (e) {
+      state.cards = [];
+      storageLoadedFrom = "starter";
+      return;
+    }
+    // Ключа нет — первый запуск без сохранённых данных
+    state.cards = STARTER_DECK.slice();
+    storageLoadedFrom = "starter";
+  }
+
+  function saveDeck(action) {
+    if (action) lastAction = action + " (сохранено в localStorage)";
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cards));
+    } catch (e) {
+      // Хранилище недоступно — работаем без сохранения
+    }
+    renderStorage();
+  }
+
+  function renderStorage() {
+    var raw;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      raw = null;
+    }
+    storageKeyEl.textContent = STORAGE_KEY;
+    storageActionEl.textContent = lastAction;
+    if (storageLoadedFrom === "storage") {
+      storageStateEl.textContent = "Восстановлено из хранилища";
+    } else if (storageLoadedFrom === "empty") {
+      storageStateEl.textContent = "Колода очищена пользователем (сохранено \"[]\")";
+    } else {
+      storageStateEl.textContent = "Первый запуск — стандартная колода";
+    }
+    if (raw !== null) {
+      storageCountEl.textContent = String(state.cards.length);
+      storageSizeEl.textContent = raw.length + " симв.";
+      storageJsonEl.textContent = raw;
+    } else {
+      storageCountEl.textContent = "0";
+      storageSizeEl.textContent = "—";
+      storageJsonEl.textContent = "—";
+    }
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function updateDeckCount() {
+    deckCount.textContent = "Карточек в колоде: " + state.cards.length;
+  }
+
+  function renderCards() {
+    cardsGrid.innerHTML = "";
+    var query = searchInput.value.trim().toLowerCase();
+    var shown = 0;
+
+    state.cards.forEach(function (card, index) {
+      var match =
+        !query ||
+        card.term.toLowerCase().indexOf(query) !== -1 ||
+        card.definition.toLowerCase().indexOf(query) !== -1;
+      if (!match) return;
+      shown++;
+
+      var scene = document.createElement("div");
+      scene.className = "card-scene";
+
+      var inner = document.createElement("div");
+      inner.className = "flip-card";
+      inner.dataset.index = String(index);
+
+      var front = document.createElement("div");
+      front.className = "flip-face front";
+      front.innerHTML =
+        '<div class="term">' + escapeHtml(card.term) + "</div>" +
+        '<div class="hint">нажмите, чтобы перевернуть</div>';
+
+      var back = document.createElement("div");
+      back.className = "flip-face back";
+      back.innerHTML = '<div class="definition">' + escapeHtml(card.definition) + "</div>";
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "card-del";
+      delBtn.title = "Удалить карточку";
+      delBtn.textContent = "✕";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "card-edit";
+      editBtn.title = "Редактировать карточку";
+      editBtn.textContent = "✎";
+
+      inner.appendChild(front);
+      inner.appendChild(back);
+      inner.appendChild(delBtn);
+      inner.appendChild(editBtn);
+      scene.appendChild(inner);
+      cardsGrid.appendChild(scene);
+
+      inner.addEventListener("click", function (event) {
+        if (event.target === delBtn || event.target === editBtn) return;
+        if (inner.classList.contains("editing")) return;
+        inner.classList.toggle("flipped");
+      });
+
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Удалить карточку «" + card.term + "»?")) return;
+        state.cards.splice(index, 1);
+        saveDeck("Удалена карточка: " + card.term);
+        renderCards();
+        updateDeckCount();
+        pickQuizWord();
+      });
+
+      editBtn.addEventListener("click", function () {
+        startEdit(inner, index);
+      });
+    });
+
+    if (query) {
+      searchNote.textContent = shown > 0
+        ? "Найдено: " + shown + " из " + state.cards.length + " по запросу «" + query + "»"
+        : "Ничего не найдено по запросу «" + query + "»";
+    } else {
+      searchNote.textContent = "";
+    }
+    if (state.cards.length === 0) {
+      var empty = document.createElement("p");
+      empty.className = "empty-note";
+      empty.textContent = "Колода пуста — добавьте карточку выше.";
+      cardsGrid.appendChild(empty);
+    }
+  }
+
+  function startEdit(inner, index) {
+    if (editIndex !== null) return;
+    editIndex = index;
+    var card = state.cards[index];
+    inner.classList.remove("flipped");
+    inner.classList.add("editing");
+    inner.innerHTML =
+      '<form class="edit-form">' +
+      '<input class="edit-input" type="text" maxlength="40" value="' + escapeHtml(card.term) + '">' +
+      '<input class="edit-input" type="text" maxlength="120" value="' + escapeHtml(card.definition) + '">' +
+      '<div class="edit-note"></div>' +
+      '<div class="edit-buttons">' +
+      '<button type="submit" class="btn small">Сохранить</button>' +
+      '<button type="button" class="btn ghost small btn-cancel">Отмена</button>' +
+      "</div></form>";
+    var form = inner.querySelector(".edit-form");
+    var termInput = form.querySelector("input");
+    var defInput = form.querySelectorAll("input")[1];
+    var note = form.querySelector(".edit-note");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var term = termInput.value.trim();
+      var definition = defInput.value.trim();
+      if (!term || !definition) {
+        note.textContent = "Оба поля должны быть заполнены.";
+        return;
+      }
+      var duplicate = state.cards.some(function (c, i) {
+        return i !== index && c.term.toLowerCase() === term.toLowerCase();
+      });
+      if (duplicate) {
+        note.textContent = "Карточка с таким термином уже есть.";
+        return;
+      }
+      state.cards[index] = { term: term, definition: definition };
+      editIndex = null;
+      saveDeck("Изменена карточка: " + term);
+      renderCards();
+    });
+    form.querySelector(".btn-cancel").addEventListener("click", function () {
+      editIndex = null;
+      renderCards();
+    });
+  }
+
+  function shuffleDeck() {
+    for (var i = state.cards.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = state.cards[i];
+      state.cards[i] = state.cards[j];
+      state.cards[j] = tmp;
+    }
+    saveDeck("Колода перемешана");
+    renderCards();
+  }
+  function pickQuizWord() {
+    if (state.cards.length === 0) {
+      state.quizWord = null;
+      quizWord.textContent = "—";
+      quizStats.textContent = "Угадано: 0 из 0";
+      return;
+    }
+    var idx = Math.floor(Math.random() * state.cards.length);
+    state.quizWord = state.cards[idx];
+    quizWord.textContent = state.quizWord.term;
+    quizInput.value = "";
+    quizFeedback.textContent = "";
+    quizFeedback.className = "quiz-feedback";
+  }
+
+  function checkAnswer(event) {
+    event.preventDefault();
+    if (!state.quizWord) return;
+    var answer = quizInput.value.trim();
+    if (!answer) {
+      quizFeedback.textContent = "Сначала введите ответ.";
+      quizFeedback.className = "quiz-feedback bad";
+      return;
+    }
+    var expected = state.quizWord.definition;
+    var exact = (answer.toLowerCase() === expected.toLowerCase());
+    var partial = (answer.length >= 3 && expected.toLowerCase().indexOf(answer.toLowerCase()) !== -1);
+    if (exact || partial) {
+      state.quizTotal++;
+      state.quizCorrect++;
+      quizFeedback.textContent = "Верно!";
+      quizFeedback.className = "quiz-feedback good";
+    } else {
+      state.quizTotal++;
+      quizFeedback.textContent = "Неверно. Правильный ответ: " + expected;
+      quizFeedback.className = "quiz-feedback bad";
+    }
+    quizStats.textContent = "Угадано: " + state.quizCorrect + " из " + state.quizTotal;
+  }
+
+  addForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var term = inputTerm.value.trim();
+    var definition = inputDefinition.value.trim();
+    if (!term || !definition) {
+      addNote.textContent = "Заполните оба поля: термин и перевод.";
+      return;
+    }
+    var duplicate = state.cards.some(function (c) {
+      return c.term.toLowerCase() === term.toLowerCase();
+    });
+    if (duplicate) {
+      addNote.textContent = "Карточка с таким термином уже есть.";
+      return;
+    }
+    state.cards.push({ term: term, definition: definition });
+    inputTerm.value = "";
+    inputDefinition.value = "";
+    addNote.textContent = "";
+    saveDeck("Добавлена карточка: " + term);
+    renderCards();
+    updateDeckCount();
+    if (!state.quizWord) pickQuizWord();
+  });
+
+  btnShuffle.addEventListener("click", shuffleDeck);
+
+  btnClear.addEventListener("click", function () {
+    if (state.cards.length === 0) return;
+    if (!window.confirm("Удалить все карточки из колоды?")) return;
+    state.cards = [];
+    saveDeck("Колода очищена");
+    renderCards();
+    updateDeckCount();
+    pickQuizWord();
+  });
+
+  quizForm.addEventListener("submit", checkAnswer);
+
+  btnNext.addEventListener("click", function () {
+    state.quizWord = null;
+    pickQuizWord();
+  });
+
+  searchInput.addEventListener("input", renderCards);
+
+  btnResetStorage.addEventListener("click", function () {
+    if (!window.confirm("Сбросить хранилище? Колода вернётся к стандартной.")) return;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      // Хранилище недоступно
+    }
+    lastAction = "Хранилище сброшено";
+    storageLoadedFrom = "starter";
+    state.cards = STARTER_DECK.slice();
+    renderStorage();
+    renderCards();
+    updateDeckCount();
+    pickQuizWord();
+  });
+
+  loadDeck();
+  renderStorage();
+  renderCards();
+  updateDeckCount();
+  pickQuizWord();
+})();
+</script>
+</body>
