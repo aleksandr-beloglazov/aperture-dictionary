@@ -11,6 +11,197 @@
   --panel-2: #1f2d4a;
   --text: #e8eef8;
   --muted: #9fb2cc;
+  --accent: #4fc3f7;
+  --good: #66bb6a;
+  --bad: #ef5350;
+  --hot: #ff9800;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+header { text-align: center; margin-bottom: 24px; }
+header h1 { margin: 0 0 8px; color: var(--accent); letter-spacing: 1px; }
+header p { margin: 0; color: var(--muted); }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #2a3a5c;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.panel h2 { margin: 0 0 12px; font-size: 20px; }
+
+.btn {
+  background: var(--accent);
+  color: #0b1220;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid #3a4c72; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+
+input[type="text"] {
+  background: var(--panel-2);
+  border: 1px solid #33456b;
+  border-radius: 8px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 15px;
+}
+input[type="text"]:focus { outline: none; border-color: var(--accent); }
+
+.field-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 0; }
+.field-row input { flex: 1 1 200px; min-width: 0; }
+
+.empty-note { color: var(--muted); font-size: 14px; }
+
+.search-input { width: 100%; margin-bottom: 14px; }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+
+.card-scene { perspective: 1000px; }
+
+.flip-card {
+  position: relative;
+  height: 150px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-card.editing { transform: none; cursor: default; }
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.flip-face.front { background: var(--panel-2); border: 1px solid #33456b; }
+.flip-face.back { background: #14324a; border: 1px solid var(--accent); transform: rotateY(180deg); }
+
+.term { font-size: 19px; font-weight: 600; }
+.hint { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.definition { font-size: 15px; }
+
+.card-del, .card-edit {
+  position: absolute;
+  top: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+}
+.card-del { right: 8px; }
+.card-edit { left: 8px; }
+.card-del:hover { color: var(--bad); }
+.card-edit:hover { color: var(--accent); }
+
+.edit-form { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.edit-input { width: 100%; font-size: 13px; padding: 6px 8px; }
+.edit-note { color: var(--bad); font-size: 12px; min-height: 14px; }
+.edit-buttons { display: flex; gap: 8px; justify-content: center; }
+
+.quiz-box { display: flex; flex-direction: column; gap: 12px; }
+.quiz-word {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  padding: 12px;
+  background: var(--panel-2);
+  border-radius: 10px;
+}
+.quiz-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.quiz-stats { color: var(--muted); }
+
+.streak-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #3a4c72;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.streak-box.hot {
+  border-color: var(--hot);
+  color: var(--hot);
+  animation: pulse 0.4s;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.flame { font-size: 16px; }
+
+.quiz-feedback { min-height: 22px; font-size: 15px; }
+.quiz-feedback.good { color: var(--good); }
+.quiz-feedback.bad { color: var(--bad); }
+
+.storage-details summary { cursor: pointer; color: var(--accent); margin-bottom: 10px; }
+.storage-list { margin: 10px 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.storage-list .k { color: var(--accent); }
+.storage-list .v { color: var(--text); }
+.storage-json {
+  background: #0c1424;
+  border: 1px solid #2a3a5c;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🧪 Апертурский словарь</h1>
+    <p>Тренажёр карточек «термин — перевод» по вселенной Portal 2</p>
+  </header>
+
+  <section class="panel" id="panel-add">
+    <h2>Добавить карточку</h2>
+    <form id="add-form" class="field-row">
+      <input type="text" id="input-term" placeholder="Термин..." maxlength="40">
+      <input type="text" id="input-definition" placeholder="Перевод или определение..." maxlength="120">
+      <button type="submit" class="btn">Добавить</button>
+    </form>
+    <div class="empty-note" id="add-note"></div>
   </section>
 
   <section class="panel" id="panel-cards">
@@ -64,7 +255,6 @@
 
   var STORAGE_KEY = "aperture-dictionary-v1";
   var LS_LAST_ACTION = "aperture:lastAction";
-  var LS_LOADED_FROM = "aperture:loadedFrom";
   var LS_EDIT_COUNT = "aperture:editCount";
   var LS_CLEAR_COUNT = "aperture:clearCount";
   var LS_RESET_COUNT = "aperture:resetCount";
@@ -112,6 +302,7 @@
   var storageJson = document.getElementById("storage-json");
   var storageDetails = document.getElementById("storage-details");
   var btnResetStorage = document.getElementById("btn-reset-storage");
+
   function renderStorage() {
     var entries = [];
     for (var i = 0; i < localStorage.length; i++) {
@@ -190,7 +381,7 @@
       del.type = "button";
       del.className = "card-del";
       del.textContent = "×";
-      del.title = "Удалить карточки";
+      del.title = "Удалить карточку";
       del.addEventListener("click", function (event) {
         event.stopPropagation();
         state.cards = state.cards.filter(function (c) {
@@ -292,7 +483,6 @@
     });
     buttons.appendChild(btnSave);
     buttons.appendChild(btnCancel);
-    note.appendChild(document.createTextNode(""));
     form.appendChild(termInput);
     form.appendChild(defInput);
     form.appendChild(note);
@@ -324,11 +514,15 @@
     }
   }
 
+  function updateStats() {
+    quizStats.textContent = "Угадано: " + state.quizCorrect + " из " + state.quizTotal;
+  }
+
   function handleAnswer() {
     var answer = quizInput.value.trim();
-    if (!answer) return;
+    if (!answer || !state.quizWord) return;
     state.quizTotal = state.quizTotal + 1;
-    var normalized = answer.toLowerCase().без_рекламы.замени; // ЗАГЛУШКА — не вставлять
+    var normalized = answer.toLowerCase().replace(/ё/g, "е");
     var target = state.quizWord.definition.toLowerCase().replace(/ё/g, "е");
     var isCorrect = target.indexOf(normalized) !== -1;
     if (isCorrect) {
@@ -353,9 +547,6 @@
     pickQuizWord();
   }
 
-  function updateStats() {
-    quizStats.textContent = "Угадано: " + state.quizAnswered + " из " + state.quizTotal;
-  }
   function handleAdd(event) {
     event.preventDefault();
     var term = inputTerm.value.trim();
@@ -441,11 +632,13 @@
     if (!window.confirm("Сбросить хранилище? Колода вернётся к стандартной.")) return;
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(LS_RESET_COUNT, String(resetCount + 1));
     } catch (e) {
       // Хранилище недоступно
     }
+    resetCount = resetCount + 1;
     lastAction = "Хранилище сброшено";
-    storageLoadedFrom = "стартер";
+    storageLoadedFrom = "стартовая колода";
     state.cards = STARTER_DECK.slice();
     renderStorage();
     renderCards();
@@ -457,6 +650,7 @@
   renderStorage();
   renderCards();
   updateDeckCount();
+  updateStats();
   pickQuizWord();
 })();
 </script>
